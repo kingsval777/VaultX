@@ -18,7 +18,7 @@
 - [DONE] `npm install --legacy-peer-deps` — SUCCESS (927 packages, 2026-05-12)
 - [DONE] Package version fixes for Expo SDK 54
 - [DONE] TypeScript: 0 errors
-- [TODO] Create GitHub repo and push
+- [DONE] Create GitHub repo and push
 - [TODO] Deploy to Vercel
 - [TODO] Wire biometric auth (expo-local-authentication)
 - [TODO] Add platform guards for web builds
@@ -109,3 +109,8 @@ VaultX/
 
 ## Network Issue (resolved)
 `npm install` kept failing in Termux with cacache rename errors (filesystem issue). Fixed by setting npm cache to `/tmp/npm-cache` before install.
+
+## Session — 2026-05-12 (cont.)
+### GitHub Push
+- **Pushed to:** https://github.com/kingsval777/VaultX.git (main)
+- **Auth:** PAT — user will revoke after session
