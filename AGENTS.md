@@ -114,3 +114,11 @@ VaultX/
 ### GitHub Push
 - **Pushed to:** https://github.com/kingsval777/VaultX.git (main)
 - **Auth:** PAT — user will revoke after session
+
+## Session — 2026-05-13
+
+### Autosave Notes Feature
+- Added debounced auto-save (1.2s) to Notes screen — notes are saved automatically as you type
+- Updated `useVault.ts` `commit` to support functional updater `(prev: VaultData) => VaultData` for safe autosave
+- Notes screen: explicit Save button still works (closes modal), but auto-save triggers on pause in typing
+- TypeScript: 0 errors

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -18,11 +18,56 @@ export default function NotesScreen() {
   const [editId, setEditId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const formDirty = useRef(false);
+
+  const doAutoSave = () => {
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    autoSaveTimer.current = setTimeout(() => {
+      if (!title) return;
+      commit((prev) => {
+        const list = [...prev.notes];
+        if (editId) {
+          const idx = list.findIndex((n) => n.id === editId);
+          if (idx >= 0) list[idx] = { ...list[idx], title, content };
+        } else {
+          const entry: NoteEntry = {
+            id: Date.now().toString(),
+            title,
+            content,
+            createdAt: Date.now(),
+          };
+          list.push(entry);
+          setEditId(entry.id);
+        }
+        return { ...prev, notes: list };
+      });
+    }, 1200);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (editId === null && !title && !content) return;
+    if (!formDirty.current) {
+      formDirty.current = true;
+      doAutoSave();
+      return;
+    }
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    doAutoSave();
+  }, [title, content]);
 
   const resetForm = () => {
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
     setTitle('');
     setContent('');
     setEditId(null);
+    formDirty.current = false;
   };
 
   const handleSave = () => {
@@ -30,20 +75,23 @@ export default function NotesScreen() {
       Alert.alert('Error', 'Title is required');
       return;
     }
-    const list = [...data.notes];
-    if (editId) {
-      const idx = list.findIndex((n) => n.id === editId);
-      if (idx >= 0) list[idx] = { ...list[idx], title, content };
-    } else {
-      const entry: NoteEntry = {
-        id: Date.now().toString(),
-        title,
-        content,
-        createdAt: Date.now(),
-      };
-      list.push(entry);
-    }
-    commit({ ...data, notes: list });
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    commit((prev) => {
+      const list = [...prev.notes];
+      if (editId) {
+        const idx = list.findIndex((n) => n.id === editId);
+        if (idx >= 0) list[idx] = { ...list[idx], title, content };
+      } else {
+        const entry: NoteEntry = {
+          id: Date.now().toString(),
+          title,
+          content,
+          createdAt: Date.now(),
+        };
+        list.push(entry);
+      }
+      return { ...prev, notes: list };
+    });
     setModal(false);
     resetForm();
   };
@@ -54,7 +102,7 @@ export default function NotesScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => commit({ ...data, notes: data.notes.filter((n) => n.id !== id) }),
+        onPress: () => commit((prev) => ({ ...prev, notes: prev.notes.filter((n) => n.id !== id) })),
       },
     ]);
   };
