@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useVault } from '@/utils/useVault';
 import { PasswordEntry } from '@/utils/types';
+import { saveAutofillCredential, deleteAutofillCredential } from '@/utils/autofill';
 
 export default function PasswordsScreen() {
   const { data, commit } = useVault();
@@ -30,12 +31,13 @@ export default function PasswordsScreen() {
     setEditId(null);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!title || !username || !password) {
       Alert.alert('Error', 'Title, username and password are required');
       return;
     }
     const list = [...data.passwords];
+    let savedId = editId;
     if (editId) {
       const idx = list.findIndex((p) => p.id === editId);
       if (idx >= 0) list[idx] = { ...list[idx], title, username, password, url };
@@ -48,9 +50,13 @@ export default function PasswordsScreen() {
         url,
         createdAt: Date.now(),
       };
+      savedId = entry.id;
       list.push(entry);
     }
     commit({ ...data, passwords: list });
+    if (savedId) {
+      await saveAutofillCredential(title, username, password, url);
+    }
     setModal(false);
     resetForm();
   };
@@ -61,8 +67,9 @@ export default function PasswordsScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => {
+        onPress: async () => {
           commit({ ...data, passwords: data.passwords.filter((p) => p.id !== id) });
+          await deleteAutofillCredential(id);
         },
       },
     ]);

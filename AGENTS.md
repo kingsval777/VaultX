@@ -122,3 +122,27 @@ VaultX/
 - Updated `useVault.ts` `commit` to support functional updater `(prev: VaultData) => VaultData` for safe autosave
 - Notes screen: explicit Save button still works (closes modal), but auto-save triggers on pause in typing
 - TypeScript: 0 errors
+- Added `vercel.json` for Expo static web export deployment
+
+### GitHub Push
+- **Pushed** to `main` (994a919) — autosave + vercel.json
+- PAT provided by user (will be revoked after session)
+
+### Biometric Unlock — DONE
+- Added `expo-secure-store` dependency
+- Lock screen: on password unlock, saves encryption key to SecureStore
+- Lock screen: auto-tries biometric unlock on mount (if key exists in SecureStore)
+- Lock screen: manual "Unlock with fingerprint/face ID" button always visible when biometrics available
+- Fallback to password input if biometrics fail/cancelled
+- Platform guards for web (no biometrics on web)
+
+### Android Autofill Framework — WIP
+- Prebuilt Android native project via `expo prebuild --platform android`
+- Created `CredentialStore.kt` — JSON file-based credential storage
+- Created `VaultxAutofillService.kt` — Android AutofillService (handles fill + save requests)
+- Created `AutofillModule.kt` + `AutofillPackage.kt` — RN native module for JS ↔ native bridge
+- Created `res/xml/autofill_service.xml` — service metadata
+- Updated `AndroidManifest.xml` — registered service with `BIND_AUTOFILL_SERVICE` permission
+- Updated `MainApplication.kt` — registered `AutofillPackage`
+- Created `utils/autofill.ts` — JS wrapper for native autofill module
+- **DONE:** Updated passwords screen to sync credentials to autofill store on save/delete
