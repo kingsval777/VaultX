@@ -38,8 +38,7 @@ yarn-error.*
 
 app-example
 
-# generated native folders
+# generated native folders (committed for autofill service)
 /ios
-/android
 .npm-cache/
 .vercel
